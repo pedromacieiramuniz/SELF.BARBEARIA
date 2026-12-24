@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self Barbearia | Agendamento (demonstração)</title>
+<script>
+/* ========= EDITE SÓ AQUI ========= */
+const CONFIG = {
+  nome: "Self Barbearia",
+  frase: "Entre com uma ideia, saia com sua melhor versão.",
+  endereco: "Rua da Alfândega 100, Centro, Rio",
+  whatsapp: "5521976927599",          // 55 + DDD + número, só números
+  demonstracao: true,                 // mude para false quando o dono aprovar
+  servicos: [                         // preco "" mostra "a confirmar"
+    { nome: "Corte", preco: "" },
+    { nome: "Barba", preco: "" },
+    { nome: "Corte e barba", preco: "" }
+  ],
+  horarios: {                         // [abre, fecha]; dia ausente = fechado
+    1: [9,19], 2: [9,19], 3: [9,19], 4: [9,19], 5: [9,19], 6: [10,14]
+  },
+  ocupados: [],                       // horários já confirmados, ex: ["26/12 10:00","28/12 14:00"]
+  planilha: "https://script.google.com/macros/s/AKfycbyjOOEQUjxJuilDGJKRR1FFIuB3BYGKp5ifUCtzEthSn6HJgsxTtTXnnajUq9BP1P5i/exec",                       // cole aqui o link do Apps Script (termina em /exec)
+  fechadoEm: []                       // datas, ex: ["25/12","01/01"]
+};
+/* ================================= */
+</script>
+<style>
+:root{color-scheme:dark;--fundo:#14212b;--caixa:#1f313f;--texto:#f3eee2;--suave:#a9bac6;--verm:#c8423b;--azul:#2f6da8}
+*{box-sizing:border-box;margin:0}
+body{background:#0a1520;color:var(--texto);font:16px/1.5 system-ui,sans-serif;min-height:100vh;position:relative}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+background:radial-gradient(circle at 20% 30%,#24577f 0,transparent 45%),radial-gradient(circle at 80% 70%,#06101a 0,transparent 50%),radial-gradient(circle at 60% 15%,#1d4a72 0,transparent 40%),repeating-linear-gradient(45deg,#173a5e 0 18px,#081522 18px 36px);
+background-size:140% 140%,140% 140%,140% 140%,100% 100%;animation:onda 18s ease-in-out infinite alternate}
+@keyframes onda{0%{background-position:0% 0%,100% 100%,50% 0%,0 0;transform:scale(1)}100%{background-position:100% 60%,0% 20%,0% 100%,72px 0;transform:scale(1.08) rotate(1.5deg)}}
+.poste{height:14px;background:repeating-linear-gradient(45deg,var(--verm) 0 14px,var(--texto) 14px 28px,var(--azul) 28px 42px,var(--texto) 42px 56px);background-size:79.2px 100%;animation:gira 2s linear infinite}
+@keyframes gira{to{background-position:79.2px 0}}
+main{max-width:420px;margin:auto;padding:20px 18px 40px;overflow:hidden}
+h1{font:700 52px/1 Georgia,serif;margin:40px 0 12px}
+h2{font:700 26px Georgia,serif;margin:12px 0 16px}
+p{color:var(--suave)}
+.tela{animation:entra .35s ease}
+@keyframes entra{from{opacity:0;transform:translateX(60px)}}
+button,input,textarea{font:inherit;color:var(--texto);border-radius:10px;border:1px solid #3d586c;background:var(--caixa);width:100%;padding:14px}
+button{cursor:pointer;transition:transform .15s,background .2s}
+button:active{transform:scale(.95)}
+.lista{display:grid;gap:10px}
+.grade{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.principal{background:var(--verm);border:0;font-weight:700;margin-top:24px}
+.zap{background:#1f7a45}
+.voltar{width:auto;background:none;border:0;padding:8px 0;color:var(--suave)}
+.serv{display:flex;justify-content:space-between;text-align:left}
+label{display:block;margin:12px 0 6px}
+.resumo{background:var(--caixa);border-radius:10px;padding:16px;white-space:pre-line}
+.confete{position:fixed;top:-10px;width:8px;height:14px;animation:cai 1.8s ease-in forwards;pointer-events:none}
+@keyframes cai{to{transform:translateY(105vh) rotate(600deg)}}
+#aviso{font-size:12px;margin-top:24px;text-align:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.confete{display:none}}
+
+.deco{position:fixed;pointer-events:none;z-index:0;opacity:.6;color:#f3eee2}
+.deco svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.d1{width:130px;height:130px;top:70px;right:-24px;transform:rotate(18deg);animation:bal 7s ease-in-out infinite alternate}
+.d2{width:120px;height:120px;bottom:90px;left:-22px;transform:rotate(-20deg);animation:bal 9s ease-in-out infinite alternate-reverse}
+.d3{width:90px;height:150px;bottom:40px;right:6px;opacity:.7}
+@keyframes bal{to{transform:translateY(-14px) rotate(24deg)}}
+main{position:relative;z-index:1}
+@media(min-width:800px){.d1{width:210px;height:210px;right:calc(50% - 480px)}.d2{width:200px;height:200px;left:calc(50% - 470px)}.d3{width:130px;height:220px;right:calc(50% - 420px)}}
+.ic{position:fixed;width:var(--t);height:var(--t);z-index:0;pointer-events:none;transform:rotate(var(--g));animation:flut 5s ease-in-out infinite alternate}
+@keyframes flut{to{transform:translateY(-16px) rotate(calc(var(--g) + 10deg))}}
+main{margin-top:20px;background:rgba(10,21,32,.9);border:2px solid #ffc145;border-radius:22px}
+h1+p{font:italic 21px/1.4 Georgia,serif;color:#ffc145;margin-bottom:12px}
+@media(max-width:800px){.ic{width:calc(var(--t)*.5);height:calc(var(--t)*.5);opacity:.55}main{margin:20px 12px}}
+</style>
+</head>
+<body>
+<div class="poste"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="tes" viewBox="0 0 100 100"><path d="M34 68L74 8M66 68L26 8" stroke="#dfe8f0" stroke-width="9" stroke-linecap="round"/><g fill="none" stroke="#ff5a5f" stroke-width="9"><circle cx="27" cy="79" r="13"/><circle cx="73" cy="79" r="13"/></g><circle cx="50" cy="44" r="4" fill="#ffc145"/></symbol>
+<symbol id="pen" viewBox="0 0 100 100"><rect x="6" y="30" width="88" height="24" rx="8" fill="#ffc145"/><path d="M14 54v20M26 54v20M38 54v20M50 54v20M62 54v20M74 54v20M86 54v20" stroke="#ffc145" stroke-width="6" stroke-linecap="round"/></symbol>
+<symbol id="pos" viewBox="0 0 100 100"><rect x="32" y="16" width="36" height="68" fill="#fff"/><path d="M32 34L68 18v14L32 48z" fill="#ff5a5f"/><path d="M32 62L68 46v14L32 76z" fill="#3fa9f5"/><rect x="26" y="8" width="48" height="10" rx="4" fill="#ffc145"/><rect x="26" y="82" width="48" height="10" rx="4" fill="#ffc145"/></symbol>
+<symbol id="big" viewBox="0 0 100 100"><path d="M50 46C38 30 22 36 20 52C17 64 8 64 4 56C6 78 36 80 50 60C64 80 94 78 96 56C92 64 83 64 80 52C78 36 62 30 50 46Z" fill="#e8955a"/></symbol>
+<symbol id="nav" viewBox="0 0 100 100"><path d="M12 30H76Q90 34 84 52H12Z" fill="#dfe8f0"/><path d="M14 52L58 90Q66 96 72 88L30 48Z" fill="#2fd0b5"/></symbol>
+<symbol id="spr" viewBox="0 0 100 100"><rect x="30" y="42" width="40" height="52" rx="12" fill="#9b7bff"/><rect x="40" y="22" width="20" height="20" fill="#dfe8f0"/><path d="M30 12h34v12H30z" fill="#ff5a5f"/><path d="M20 10L8 5M20 18H6M20 26L8 32" stroke="#2fd0b5" stroke-width="5" stroke-linecap="round"/></symbol>
+</svg>
+<svg class="ic" aria-hidden="true" style="left:1%;top:6%;--t:110px;--g:-20deg;animation-delay:-0.0s"><use href="#tes"/></svg>
+<svg class="ic" aria-hidden="true" style="left:16%;top:3%;--t:80px;--g:8deg;animation-delay:-0.7s"><use href="#big"/></svg>
+<svg class="ic" aria-hidden="true" style="left:79%;top:4%;--t:95px;--g:12deg;animation-delay:-1.4s"><use href="#pos"/></svg>
+<svg class="ic" aria-hidden="true" style="left:91%;top:13%;--t:85px;--g:30deg;animation-delay:-2.1s"><use href="#pen"/></svg>
+<svg class="ic" aria-hidden="true" style="left:10%;top:27%;--t:90px;--g:-10deg;animation-delay:-2.8s"><use href="#spr"/></svg>
+<svg class="ic" aria-hidden="true" style="left:83%;top:30%;--t:115px;--g:25deg;animation-delay:-3.5s"><use href="#tes"/></svg>
+<svg class="ic" aria-hidden="true" style="left:2%;top:45%;--t:105px;--g:-12deg;animation-delay:-4.2s"><use href="#pos"/></svg>
+<svg class="ic" aria-hidden="true" style="left:17%;top:54%;--t:95px;--g:15deg;animation-delay:-4.9s"><use href="#nav"/></svg>
+<svg class="ic" aria-hidden="true" style="left:78%;top:54%;--t:100px;--g:-12deg;animation-delay:-5.6s"><use href="#big"/></svg>
+<svg class="ic" aria-hidden="true" style="left:91%;top:48%;--t:80px;--g:14deg;animation-delay:-6.3s"><use href="#spr"/></svg>
+<svg class="ic" aria-hidden="true" style="left:5%;top:70%;--t:110px;--g:-8deg;animation-delay:-7.0s"><use href="#big"/></svg>
+<svg class="ic" aria-hidden="true" style="left:21%;top:79%;--t:85px;--g:-28deg;animation-delay:-7.7s"><use href="#pen"/></svg>
+<svg class="ic lado" aria-hidden="true" style="left:38%;top:80%;--t:85px;--g:10deg;animation-delay:-8.4s"><use href="#tes"/></svg>
+<svg class="ic lado" aria-hidden="true" style="left:56%;top:79%;--t:90px;--g:8deg;animation-delay:-9.1s"><use href="#spr"/></svg>
+<svg class="ic" aria-hidden="true" style="left:72%;top:76%;--t:100px;--g:-18deg;animation-delay:-9.8s"><use href="#nav"/></svg>
+<svg class="ic" aria-hidden="true" style="left:88%;top:73%;--t:105px;--g:10deg;animation-delay:-10.5s"><use href="#pos"/></svg>
+
+<main><div id="app"></div><p id="aviso"></p></main>
+<script>
+const app = document.getElementById("app");
+const dados = { servico:"", dia:null, hora:"", nome:"", obs:"" };
+const dias = ["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+
+function el(tag, texto, classe){ const e=document.createElement(tag); if(texto)e.textContent=texto; if(classe)e.className=classe; return e; }
+function botao(texto, acao, classe){ const b=el("button",texto,classe); b.type="button"; b.onclick=acao; return b; }
+function tela(titulo, voltar){
+  app.innerHTML="";
+  const t=el("div","","tela"); app.append(t);
+  if(voltar) t.append(botao("‹ Voltar",voltar,"voltar"));
+  t.append(el("h2",titulo)); scrollTo(0,0); return t;
+}
+function horasLivres(d){
+  const h=CONFIG.horarios[d.getDay()], chave=String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0");
+  if(!h || CONFIG.fechadoEm.includes(chave)) return [];
+  const r=[];
+  for(let x=h[0];x<h[1];x++) if(new Date(d.getFullYear(),d.getMonth(),d.getDate(),x)>new Date()) r.push(x+":00");
+  return r;
+}
+let naPlanilha=[];
+function chave(d,h){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+" "+h.padStart(5,"0"); }
+async function carregar(){
+  const r=await fetch(CONFIG.planilha,{cache:"no-store"});
+  naPlanilha=(await r.json()).ocupados;
+}
+function dono(){
+  const t=tela("Área do dono",inicio), pin=el("input"), msg=el("p");
+  if(!CONFIG.planilha){ t.append(el("p","Ligue a planilha primeiro (campo planilha, no começo do arquivo).")); return; }
+  pin.type="password"; pin.inputMode="numeric"; pin.placeholder="Digite o PIN";
+  t.append(pin, botao("Entrar",()=>pedir("entrar",""),"principal"), msg);
+  async function pedir(acao,k){
+    msg.textContent="Aguarde…";
+    try{
+      const r=await (await fetch(CONFIG.planilha,{method:"POST",body:JSON.stringify({acao,pin:pin.value,chave:k})})).json();
+      if(!t.isConnected) return;
+      if(r.ok) painel(r.ocupados); else msg.textContent=r.erro||"Não deu certo.";
+    }catch(e){ msg.textContent="Sem conexão. Tente de novo."; }
+  }
+  function painel(lista){
+    const h=new Date(), hoje=h.getFullYear()+"-"+String(h.getMonth()+1).padStart(2,"0")+"-"+String(h.getDate()).padStart(2,"0");
+    const futuros=lista.filter(k=>k>=hoje).sort(), l=el("div","","lista");
+    futuros.forEach(k=>l.append(botao(k.slice(8,10)+"/"+k.slice(5,7)+" às "+k.slice(11)+" · Liberar",
+      ()=>{ l.replaceChildren(el("p","Liberar "+k.slice(8,10)+"/"+k.slice(5,7)+" às "+k.slice(11)+"?"), botao("Sim, liberar",()=>pedir("liberar",k)), botao("Não",()=>painel(lista))); })));
+    if(!futuros.length) l.append(el("p","Nenhum horário reservado."));
+    msg.textContent=""; t.replaceChildren(t.firstChild, el("h2","Horários reservados"), l, msg);
+  }
+}
+function inicio(){
+  const t=tela("");
+  t.querySelector("h2").remove();
+  t.append(el("h1",CONFIG.nome), el("p",CONFIG.frase), el("p",CONFIG.endereco), botao("Agendar horário",servicos,"principal"));
+  t.append(botao("Área do dono",dono,"voltar"));
+}
+function servicos(){
+  const t=tela("Escolha o serviço",inicio), l=el("div","","lista");
+  CONFIG.servicos.forEach(s=>{
+    const b=botao("",()=>{dados.servico=s.nome;escolheDia()},"serv");
+    b.append(el("span",s.nome), el("span",s.preco||"a confirmar")); l.append(b);
+  });
+  t.append(l);
+}
+function escolheDia(){
+  const t=tela("Escolha o dia",servicos), l=el("div","","lista"), hoje=new Date();
+  for(let i=0,n=0;i<21&&n<6;i++){
+    const d=new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()+i);
+    if(!horasLivres(d).length) continue;
+    n++;
+    const texto=dias[d.getDay()]+", "+d.getDate()+"/"+(d.getMonth()+1);
+    l.append(botao(texto,()=>{dados.dia={d,texto};horario()}));
+  }
+  t.append(l);
+}
+async function horario(){
+  if(CONFIG.planilha){
+    tela("Vendo horários livres…",escolheDia); const atual=app.firstChild;
+    try{ await carregar(); }
+    catch(e){ if(atual.isConnected) atual.append(el("p","Não deu pra consultar a agenda. Confira sua internet e tente de novo.")); return; }
+    if(!atual.isConnected) return;
+  }
+  const t=tela("Escolha o horário",escolheDia), g=el("div","","grade");
+  const d=dados.dia.d, data=String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0");
+  horasLivres(d).forEach(h=>{
+    const ocupado=CONFIG.ocupados.includes(data+" "+h.padStart(5,"0")) || naPlanilha.includes(chave(d,h));
+    const bt=botao(ocupado?h+" já reservado":h,()=>{dados.hora=h;seus()});
+    if(ocupado){ bt.disabled=true; bt.style.cssText="opacity:.45;cursor:not-allowed;font-size:13px"; }
+    g.append(bt);
+  });
+  t.append(g);
+}
+function seus(){
+  const t=tela("Seus dados",horario);
+  const n=el("input"), o=el("textarea"), erro=el("p");
+  n.id="n"; o.id="o"; n.value=dados.nome; o.value=dados.obs; o.rows=3; o.placeholder="Ex.: degradê, primeira vez";
+  n.oninput=()=>dados.nome=n.value; o.oninput=()=>dados.obs=o.value;
+  const ln=el("label","Seu nome"), lo=el("label","Observações (opcional)"); ln.htmlFor="n"; lo.htmlFor="o";
+  t.append(ln,n,lo,o,erro,botao("Ver resumo",()=>dados.nome.trim()?resumo():erro.textContent="Digite seu nome.","principal"));
+}
+function resumo(){
+  const t=tela("Confira seu pedido",seus);
+  let texto="Nome: "+dados.nome.trim()+"\nServiço: "+dados.servico+"\nDia: "+dados.dia.texto+"\nHorário: "+dados.hora;
+  if(dados.obs.trim()) texto+="\nObservações: "+dados.obs.trim();
+  const msg="Olá! Quero agendar um horário.\n"+texto+"\nPode confirmar?";
+  const link="https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(msg);
+  const zap=botao("Enviar pelo WhatsApp",()=>window.open(link,"_blank"),"principal zap"), info=el("p","O horário só vale depois que a barbearia confirmar.");
+  t.append(el("div",texto,"resumo"));
+  if(!CONFIG.planilha){ t.append(zap,info); }
+  else{
+    const k=chave(dados.dia.d,dados.hora), aviso=el("p");
+    const res=botao("Reservar horário",async()=>{
+      res.disabled=true; aviso.textContent="Reservando…";
+      try{
+        const r=await fetch(CONFIG.planilha,{method:"POST",body:k});
+        if((await r.json()).ok){ res.replaceWith(zap); aviso.textContent="Horário separado! Agora envie a mensagem pra barbearia confirmar."; t.querySelector(".voltar").remove(); }
+        else aviso.textContent="Alguém acabou de pegar esse horário. Volte e escolha outro.";
+      }catch(e){ res.disabled=false; aviso.textContent="Não deu pra reservar. Tente de novo."; }
+    },"principal");
+    t.append(res,aviso);
+  }
+  const cores=["#c8423b","#f3eee2","#2f6da8"];
+  for(let i=0;i<40;i++){ const c=el("i","","confete"); c.style.left=Math.random()*100+"vw"; c.style.background=cores[i%3]; c.style.animationDelay=Math.random()*.5+"s"; document.body.append(c); setTimeout(()=>c.remove(),2500); }
+}
+if(CONFIG.demonstracao) document.getElementById("aviso").textContent="Demonstração. Este não é o site oficial da barbearia.";
+inicio();
+</script>
+</body>
+</html>
